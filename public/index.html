@@ -51,6 +51,14 @@
       <p id="checkout-error" class="error" role="alert"></p>
     </form>
   </dialog>
+
+  <dialog id="order-share-dialog">
+    <div class="dialog-head"><div><span class="eyebrow">PEDIDO REGISTRADO</span><h2 id="order-number-preview">Tu pedido</h2></div><button type="button" class="close" id="close-order-share" aria-label="Cerrar">×</button></div>
+    <p class="share-intro">Tu comprobante está listo. Compartí esta imagen por WhatsApp y adjuntá el comprobante de transferencia.</p>
+    <img id="order-image-preview" class="order-image-preview" alt="Imagen con el detalle y total del pedido">
+    <button class="primary" type="button" id="send-order-whatsapp">ENVIAR PEDIDO POR WHATSAPP</button>
+    <p id="share-help" class="fine-print" role="status">Se abrirá el menú para compartir. Elegí WhatsApp.</p>
+  </dialog>
   <script src="/app.js" defer></script>
 </body>
 </html>
