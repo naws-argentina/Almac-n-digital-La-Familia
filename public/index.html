@@ -13,7 +13,7 @@
     <a class="brand" href="/" aria-label="Almacén La Familia, inicio">
       <span class="brand-mark">LF</span><span><strong>LA FAMILIA</strong><small>ALMACÉN · PEDIDOS ONLINE</small></span>
     </a>
-    <button class="cart-button" id="open-cart" type="button" aria-label="Abrir carrito">Mi pedido <span id="cart-count">0</span></button>
+
   </header>
   <main>
     <section class="hero">
@@ -33,7 +33,7 @@
     </section>
   </main>
   <footer><span class="brand-mark small">LF</span><span>ALMACÉN LA FAMILIA</span><span class="footer-note">Gracias por comprar en el barrio.</span></footer>
-  <div class="drawer-backdrop" id="backdrop" hidden></div>
+  <button class="bottom-order" id="open-cart" type="button" hidden><span class="bottom-order-label"><strong>Mi pedido</strong><small id="bottom-order-detail">0 productos</small></span><strong id="bottom-order-total">$0</strong><span class="bottom-order-action">Ver pedido ↓</span></button>\n  <div class="drawer-backdrop" id="backdrop" hidden></div>
   <aside class="drawer" id="cart-drawer" aria-label="Tu pedido" aria-hidden="true">
     <div class="drawer-head"><div><span class="eyebrow">TU COMPRA</span><h2>Tu pedido</h2></div><button id="close-cart" class="close" aria-label="Cerrar">×</button></div>
     <div id="cart-items" class="cart-items"><p class="empty-cart">Todavía no agregaste productos.</p></div>
