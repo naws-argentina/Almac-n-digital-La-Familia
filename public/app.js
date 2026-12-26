@@ -45,19 +45,26 @@ function orderMessage(order,customerName,pickupSlot){
 }
 let currentOrderShare=null;
 $("#close-order-share").onclick=()=>$("#order-share-dialog").close();
-$("#send-order-whatsapp").onclick=()=>{
+$("#send-order-whatsapp").onclick=async()=>{
  if(!currentOrderShare)return;
  const {blob,order,message}=currentOrderShare;
- const fileName="pedido-la-familia-"+order.orderNumber+".png";
- const imageUrl=URL.createObjectURL(blob);
- const link=document.createElement("a");link.href=imageUrl;link.download=fileName;
- document.body.appendChild(link);link.click();link.remove();
- setTimeout(()=>URL.revokeObjectURL(imageUrl),30000);
- const phone=String(state.store.whatsappNumber||"").replace(/\D/g,"");
- const whatsappUrl="https://wa.me/"+phone+"?text="+encodeURIComponent(message);
- $("#share-help").textContent="La imagen se está descargando. Se abrirá el chat de LA FAMILIA; adjuntá la imagen descargada y el comprobante.";
- $("#order-share-dialog").close();
- window.location.href=whatsappUrl;
+ const file=new File([blob],"pedido-la-familia-"+order.orderNumber+".png",{type:"image/png"});
+ const help=$("#share-help");
+ try{
+  if(!navigator.share||!navigator.canShare||!navigator.canShare({files:[file]})){
+   help.textContent="Tu navegador no permite adjuntar imágenes desde el menú de compartir. La imagen se descargará para que puedas adjuntarla manualmente.";
+   const imageUrl=URL.createObjectURL(blob);
+   const link=document.createElement("a");link.href=imageUrl;link.download=file.name;
+   document.body.appendChild(link);link.click();link.remove();
+   setTimeout(()=>URL.revokeObjectURL(imageUrl),30000);
+   const phone=String(state.store.whatsappNumber||"").replace(/\D/g,"");
+   window.location.href="https://wa.me/"+phone+"?text="+encodeURIComponent(message);
+   return;
+  }
+  await navigator.share({files:[file],title:"Pedido LA FAMILIA",text:message});
+ }catch(err){
+  if(err.name!=="AbortError")help.textContent="No se pudo compartir la imagen. Revisá los permisos del navegador e intentá nuevamente.";
+ }
 };
 $("#checkout-form").addEventListener("submit",async e=>{
  e.preventDefault();const btn=e.submitter;btn.disabled=true;$("#checkout-error").textContent="";
