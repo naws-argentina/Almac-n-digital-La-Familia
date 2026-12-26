@@ -79,3 +79,8 @@ footer{padding:18px}
 .transfer-box .copy-alias-button:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
 .transfer-box .copy-alias-button.copied{background:#28563e}
 @media(max-width:560px){.transfer-box .copy-alias-button{min-height:52px;font-size:11px}}
+
+/* Comprobante visual y envío por WhatsApp */
+#order-share-dialog{max-height:90dvh;overflow:auto}
+.share-intro{font-size:13px;line-height:1.5;color:var(--muted);margin:18px 0}
+.order-image-preview{display:block;width:100%;max-height:42dvh;object-fit:contain;background:#e9eddf;border-radius:12px;margin:0 auto 18px}
