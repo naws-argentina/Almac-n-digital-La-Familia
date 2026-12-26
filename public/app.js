@@ -44,6 +44,7 @@ function orderMessage(order,customerName,pickupSlot){
  return "¡Hola! Quiero enviar el comprobante de mi pedido en LA FAMILIA.\n\n*PEDIDO N.º "+order.orderNumber+"*\n*Cliente:* "+customerName+"\n*Total registrado:* "+money(order.total)+"\n*Retiro:* "+pickupSlot+"\n\nAdjunto la imagen del pedido y el comprobante de transferencia.";
 }
 let currentOrderShare=null;
+$("#close-order-share").onclick=()=>$("#order-share-dialog").close();
 $("#send-order-whatsapp").onclick=async()=>{
  if(!currentOrderShare)return;
  const {blob,order,customerName,pickupSlot,message}=currentOrderShare;
