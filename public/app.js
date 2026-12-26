@@ -45,21 +45,19 @@ function orderMessage(order,customerName,pickupSlot){
 }
 let currentOrderShare=null;
 $("#close-order-share").onclick=()=>$("#order-share-dialog").close();
-$("#send-order-whatsapp").onclick=async()=>{
+$("#send-order-whatsapp").onclick=()=>{
  if(!currentOrderShare)return;
- const {blob,order,customerName,pickupSlot,message}=currentOrderShare;
- const file=new File([blob],"pedido-la-familia-"+order.orderNumber+".png",{type:"image/png"});
- try{
-  if(navigator.canShare?.({files:[file]})&&navigator.share){
-   await navigator.share({files:[file],title:"Pedido LA FAMILIA",text:message});
-  }else{
-   const link=document.createElement("a");link.href=URL.createObjectURL(blob);link.download=file.name;link.click();setTimeout(()=>URL.revokeObjectURL(link.href),15000);
-   window.open("https://wa.me/"+String(state.store.whatsappNumber||"").replace(/\D/g,"")+"?text="+encodeURIComponent(message),"_blank","noopener");
-   $("#share-help").textContent="La imagen se descargó. Adjuntala en el chat de WhatsApp que se abrió.";
-  }
- }catch(err){
-  if(err.name!=="AbortError")$("#share-help").textContent="No se pudo abrir el menú para compartir. Probá descargar la imagen y adjuntarla en WhatsApp.";
- }
+ const {blob,order,message}=currentOrderShare;
+ const fileName="pedido-la-familia-"+order.orderNumber+".png";
+ const imageUrl=URL.createObjectURL(blob);
+ const link=document.createElement("a");link.href=imageUrl;link.download=fileName;
+ document.body.appendChild(link);link.click();link.remove();
+ setTimeout(()=>URL.revokeObjectURL(imageUrl),30000);
+ const phone=String(state.store.whatsappNumber||"").replace(/\D/g,"");
+ const whatsappUrl="https://wa.me/"+phone+"?text="+encodeURIComponent(message);
+ $("#share-help").textContent="La imagen se está descargando. Se abrirá el chat de LA FAMILIA; adjuntá la imagen descargada y el comprobante.";
+ $("#order-share-dialog").close();
+ window.location.href=whatsappUrl;
 };
 $("#checkout-form").addEventListener("submit",async e=>{
  e.preventDefault();const btn=e.submitter;btn.disabled=true;$("#checkout-error").textContent="";
