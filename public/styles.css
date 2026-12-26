@@ -68,3 +68,7 @@ footer{padding:18px}
   .bottom-order>strong{display:block!important;flex:0 0 auto!important;color:#d8ed9a!important;font:800 13px Manrope!important;white-space:nowrap!important}
   .bottom-order-action{display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 0 auto!important;min-height:36px!important;padding:0 11px!important;border-radius:10px!important;background:#d8ed9a!important;color:#163b2b!important;font:700 10px 'DM Sans'!important;white-space:nowrap!important}
 }
+
+.transfer-box .transfer-owner{display:block;color:var(--muted);font-size:12px;margin:5px 0 13px}
+.transfer-box .text-button{display:inline-block;padding:9px 0;font-size:14px;text-align:left}
+.transfer-box .transfer-reminder{font-size:12px;font-weight:500;line-height:1.4;margin:10px 0 0;color:var(--green)}
