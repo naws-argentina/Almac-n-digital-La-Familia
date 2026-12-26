@@ -72,3 +72,10 @@ footer{padding:18px}
 .transfer-box .transfer-owner{display:block;color:var(--muted);font-size:12px;margin:5px 0 13px}
 .transfer-box .text-button{display:inline-block;padding:9px 0;font-size:14px;text-align:left}
 .transfer-box .transfer-reminder{font-size:12px;font-weight:500;line-height:1.4;margin:10px 0 0;color:var(--green)}
+
+.transfer-box .copy-alias-button{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:50px;margin:12px 0 4px;padding:12px 14px;border:0;border-radius:12px;background:var(--green);color:#fff;font:800 12px Manrope,sans-serif;letter-spacing:.25px;cursor:pointer;box-shadow:0 3px 0 #0e2c1e}
+.transfer-box .copy-alias-button span{font-size:22px;line-height:1}
+.transfer-box .copy-alias-button:active{transform:translateY(1px);box-shadow:0 1px 0 #0e2c1e}
+.transfer-box .copy-alias-button:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+.transfer-box .copy-alias-button.copied{background:#28563e}
+@media(max-width:560px){.transfer-box .copy-alias-button{min-height:52px;font-size:11px}}
