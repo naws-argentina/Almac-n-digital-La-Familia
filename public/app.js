@@ -45,26 +45,46 @@ function orderMessage(order,customerName,pickupSlot){
 }
 let currentOrderShare=null;
 $("#close-order-share").onclick=()=>$("#order-share-dialog").close();
+async function shareImageToWhatsApp({blob,phone,message,fileName}){
+ const file=new File([blob],fileName,{type:"image/png"});
+ const chatUrl="https://wa.me/"+phone+"?text="+encodeURIComponent(message);
+ const help=$("#share-help");
+ // First choice: copy the PNG, then open the exact store chat. The customer pastes once.
+ try{
+  if(navigator.clipboard?.write&&window.ClipboardItem){
+   await navigator.clipboard.write([new ClipboardItem({"image/png":blob})]);
+   help.textContent="Ticket copiado. En WhatsApp, mantené presionado el campo de mensaje, tocá Pegar y enviá la imagen. Después adjuntá el comprobante.";
+   window.location.href=chatUrl;
+   return "clipboard";
+  }
+ }catch(err){/* Continue to native file sharing when image clipboard is unavailable. */}
+ // Second choice: native share sheet; WhatsApp and the contact are selected by the customer.
+ try{
+  if(navigator.share&&navigator.canShare?.({files:[file]})){
+   help.textContent="Elegí WhatsApp y después el chat de LA FAMILIA para enviar el ticket.";
+   await navigator.share({files:[file],title:"Pedido LA FAMILIA",text:message});
+   return "native-share";
+  }
+ }catch(err){if(err.name==="AbortError")return "cancelled";}
+ // Last fallback: download the ticket and open the merchant chat.
+ const imageUrl=URL.createObjectURL(blob);
+ const link=document.createElement("a");link.href=imageUrl;link.download=fileName;
+ document.body.appendChild(link);link.click();link.remove();
+ setTimeout(()=>URL.revokeObjectURL(imageUrl),30000);
+ help.textContent="Tu navegador no permite copiar ni compartir la imagen directamente. Se descargó el ticket; adjuntalo en el chat que se abrió.";
+ window.location.href=chatUrl;
+ return "download";
+}
 $("#send-order-whatsapp").onclick=async()=>{
  if(!currentOrderShare)return;
  const {blob,order,message}=currentOrderShare;
- const file=new File([blob],"pedido-la-familia-"+order.orderNumber+".png",{type:"image/png"});
+ const phone=String(state.store.whatsappNumber||"").replace(/\D/g,"");
  const help=$("#share-help");
- try{
-  if(!navigator.share||!navigator.canShare||!navigator.canShare({files:[file]})){
-   help.textContent="Tu navegador no permite adjuntar imágenes desde el menú de compartir. La imagen se descargará para que puedas adjuntarla manualmente.";
-   const imageUrl=URL.createObjectURL(blob);
-   const link=document.createElement("a");link.href=imageUrl;link.download=file.name;
-   document.body.appendChild(link);link.click();link.remove();
-   setTimeout(()=>URL.revokeObjectURL(imageUrl),30000);
-   const phone=String(state.store.whatsappNumber||"").replace(/\D/g,"");
-   window.location.href="https://wa.me/"+phone+"?text="+encodeURIComponent(message);
-   return;
-  }
-  await navigator.share({files:[file],title:"Pedido LA FAMILIA",text:message});
- }catch(err){
-  if(err.name!=="AbortError")help.textContent="No se pudo compartir la imagen. Revisá los permisos del navegador e intentá nuevamente.";
- }
+ if(!/^\d{8,16}$/.test(phone)){help.textContent="El WhatsApp del comercio no está configurado correctamente.";return;}
+ const button=$("#send-order-whatsapp");button.disabled=true;
+ try{await shareImageToWhatsApp({blob,phone,message,fileName:"pedido-la-familia-"+order.orderNumber+".png"});}
+ catch(err){help.textContent="No se pudo preparar el ticket: "+(err.message||"intentá nuevamente.");}
+ finally{button.disabled=false;}
 };
 $("#checkout-form").addEventListener("submit",async e=>{
  e.preventDefault();const btn=e.submitter;btn.disabled=true;$("#checkout-error").textContent="";
