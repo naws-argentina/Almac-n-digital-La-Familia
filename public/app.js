@@ -10,5 +10,70 @@ document.addEventListener("click",e=>{const add=e.target.closest("[data-add]");i
 $("#search").addEventListener("input",render);$("#open-cart").onclick=()=>drawer(true);$("#close-cart").onclick=()=>drawer(false);$("#backdrop").onclick=()=>drawer(false);$("#checkout").onclick=()=>{drawer(false);$("#checkout-dialog").showModal()};$("#close-checkout").onclick=()=>$("#checkout-dialog").close();
 $("#copy-alias").onclick=async()=>{const button=$("#copy-alias");if(!state.store?.transferAlias)return;try{await navigator.clipboard.writeText(state.store.transferAlias);button.textContent="✓ ¡ALIAS COPIADO!";button.classList.add("copied");setTimeout(()=>{button.innerHTML='<span aria-hidden="true">▢</span> TOCÁ ACÁ PARA COPIAR EL ALIAS';button.classList.remove("copied")},2200)}catch{button.textContent="No se pudo copiar. Mantené presionado el alias.";setTimeout(()=>{button.innerHTML='<span aria-hidden="true">▢</span> TOCÁ ACÁ PARA COPIAR EL ALIAS'},2600)}};
 async function init(){try{const data=await api("/storefront");state.products=data.products||[];state.store=data.store||{};state.slots=data.pickupSlots||[];$("#alias").textContent=state.store.transferAlias||"El alias de pago se informará al habilitar la tienda.";$("#copy-alias").disabled=!state.store.transferAlias;$("#pickup-slot").innerHTML='<option value="">Elegí un horario disponible</option>'+state.slots.map(s=>'<option value="'+escapeHtml(s)+'">'+escapeHtml(s)+'</option>').join("");render()}catch(e){$("#product-grid").innerHTML='<div class="loading">No pudimos cargar el catálogo en este momento. Intentá nuevamente más tarde.</div>'}}
-$("#checkout-form").addEventListener("submit",async e=>{e.preventDefault();const btn=e.submitter;btn.disabled=true;$("#checkout-error").textContent="";try{if(!/^\d{8,16}$/.test(String(state.store.whatsappNumber||"").replace(/\D/g,"")))throw new Error("La tienda todavía no configuró un WhatsApp válido. Avisale al comercio.");const f=new FormData(e.currentTarget);const items=[...state.cart].map(([productId,quantity])=>({productId,quantity}));const order=await api("/orders",{method:"POST",body:JSON.stringify({customerName:f.get("customerName"),pickupSlot:f.get("pickupSlot"),items})});const lines=order.items.map(i=>'• '+i.name+' x'+i.quantity+' — '+money(i.unitPrice*i.quantity)).join("\n");const message='¡Hola! Quiero realizar un pedido en LA FAMILIA.\n\n*PEDIDO N.º '+order.orderNumber+'*\n\n*Cliente:* '+f.get("customerName")+'\n\n*PRODUCTOS*\n'+lines+'\n\n*TOTAL A PAGAR: '+money(order.total)+'*\n\n*DATOS PARA EL PAGO*\nAlias: '+(state.store.transferAlias||"A confirmar")+'\n\n*HORARIO DE RETIRO*\n'+f.get("pickupSlot")+' hs.\n\nVoy a realizar la transferencia y enviar el comprobante por este chat.\n\n¡Muchas gracias!';const url='https://wa.me/'+String(state.store.whatsappNumber||"").replace(/\D/g,"")+'?text='+encodeURIComponent(message);window.location.href=url;state.cart.clear();renderCart();$("#checkout-dialog").close()}catch(err){$("#checkout-error").textContent=err.message}finally{btn.disabled=false}});
+
+function makeOrderImage(order,customerName,pickupSlot){
+ const canvas=document.createElement("canvas");canvas.width=1080;canvas.height=1350;
+ const ctx=canvas.getContext("2d");ctx.fillStyle="#f7f5ed";ctx.fillRect(0,0,1080,1350);
+ ctx.fillStyle="#163b2b";ctx.fillRect(0,0,1080,250);
+ ctx.fillStyle="#d8ed9a";ctx.font="800 34px Arial";ctx.fillText("ALMACÉN · PEDIDOS ONLINE",72,78);
+ ctx.fillStyle="#ffffff";ctx.font="800 76px Arial";ctx.fillText("LA FAMILIA",72,165);
+ ctx.fillStyle="#163b2b";ctx.font="800 42px Arial";ctx.fillText("COMPROBANTE DE PEDIDO",72,330);
+ ctx.fillStyle="#28563e";ctx.font="700 34px Arial";ctx.fillText("PEDIDO N.º "+order.orderNumber,72,405);
+ ctx.fillStyle="#1d2b22";ctx.font="500 30px Arial";ctx.fillText("Cliente: "+customerName,72,480);
+ ctx.fillText("Retiro: "+pickupSlot,72,530);
+ ctx.strokeStyle="#d8ded2";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(72,580);ctx.lineTo(1008,580);ctx.stroke();
+ let y=650;ctx.font="700 27px Arial";ctx.fillStyle="#28563e";ctx.fillText("PRODUCTOS",72,y);y+=62;
+ ctx.fillStyle="#1d2b22";ctx.font="500 27px Arial";
+ order.items.forEach(item=>{
+  const label=item.name+"  x"+item.quantity;
+  ctx.fillText(label,72,y);
+  const price=money(item.unitPrice*item.quantity);
+  ctx.textAlign="right";ctx.fillText(price,1008,y);ctx.textAlign="left";
+  y+=55;
+ });
+ y=Math.max(y+30,950);ctx.strokeStyle="#d8ded2";ctx.beginPath();ctx.moveTo(72,y-35);ctx.lineTo(1008,y-35);ctx.stroke();
+ ctx.fillStyle="#163b2b";ctx.font="800 38px Arial";ctx.fillText("TOTAL A PAGAR",72,y+30);
+ ctx.textAlign="right";ctx.font="800 52px Arial";ctx.fillText(money(order.total),1008,y+35);ctx.textAlign="left";
+ ctx.fillStyle="#28563e";ctx.font="600 25px Arial";ctx.fillText("Alias: "+(state.store.transferAlias||"A confirmar"),72,y+115);
+ ctx.fillStyle="#737d72";ctx.font="500 23px Arial";ctx.fillText("Este pedido fue registrado en el sistema de LA FAMILIA.",72,1260);
+ ctx.fillText("El importe válido es el que figura en el pedido registrado.",72,1300);
+ return new Promise(resolve=>canvas.toBlob(resolve,"image/png"));
+}
+function orderMessage(order,customerName,pickupSlot){
+ const lines=order.items.map(i=>"• "+i.name+" x"+i.quantity+" — "+money(i.unitPrice*i.quantity)).join("\n");
+ return "¡Hola! Quiero enviar el comprobante de mi pedido en LA FAMILIA.\n\n*PEDIDO N.º "+order.orderNumber+"*\n*Cliente:* "+customerName+"\n*Total registrado:* "+money(order.total)+"\n*Retiro:* "+pickupSlot+"\n\nAdjunto la imagen del pedido y el comprobante de transferencia.";
+}
+let currentOrderShare=null;
+$("#send-order-whatsapp").onclick=async()=>{
+ if(!currentOrderShare)return;
+ const {blob,order,customerName,pickupSlot,message}=currentOrderShare;
+ const file=new File([blob],"pedido-la-familia-"+order.orderNumber+".png",{type:"image/png"});
+ try{
+  if(navigator.canShare?.({files:[file]})&&navigator.share){
+   await navigator.share({files:[file],title:"Pedido LA FAMILIA",text:message});
+  }else{
+   const link=document.createElement("a");link.href=URL.createObjectURL(blob);link.download=file.name;link.click();setTimeout(()=>URL.revokeObjectURL(link.href),15000);
+   window.open("https://wa.me/"+String(state.store.whatsappNumber||"").replace(/\D/g,"")+"?text="+encodeURIComponent(message),"_blank","noopener");
+   $("#share-help").textContent="La imagen se descargó. Adjuntala en el chat de WhatsApp que se abrió.";
+  }
+ }catch(err){
+  if(err.name!=="AbortError")$("#share-help").textContent="No se pudo abrir el menú para compartir. Probá descargar la imagen y adjuntarla en WhatsApp.";
+ }
+};
+$("#checkout-form").addEventListener("submit",async e=>{
+ e.preventDefault();const btn=e.submitter;btn.disabled=true;$("#checkout-error").textContent="";
+ try{
+  if(!/^\d{8,16}$/.test(String(state.store.whatsappNumber||"").replace(/\D/g,"")))throw new Error("La tienda todavía no configuró un WhatsApp válido. Avisale al comercio.");
+  const f=new FormData(e.currentTarget),customerName=String(f.get("customerName")||""),pickupSlot=String(f.get("pickupSlot")||"");
+  const items=[...state.cart].map(([productId,quantity])=>({productId,quantity}));
+  const order=await api("/orders",{method:"POST",body:JSON.stringify({customerName,pickupSlot,items})});
+  const blob=await makeOrderImage(order,customerName,pickupSlot);
+  if(!blob)throw new Error("El pedido quedó registrado, pero no se pudo generar la imagen. Avisale al comercio con el número "+order.orderNumber+".");
+  currentOrderShare={blob,order,customerName,pickupSlot,message:orderMessage(order,customerName,pickupSlot)};
+  $("#order-image-preview").src=URL.createObjectURL(blob);
+  $("#order-number-preview").textContent="Pedido N.º "+order.orderNumber;
+  $("#checkout-dialog").close();$("#order-share-dialog").showModal();
+  state.cart.clear();renderCart();
+ }catch(err){$("#checkout-error").textContent=err.message}finally{btn.disabled=false}
+});
 init();
