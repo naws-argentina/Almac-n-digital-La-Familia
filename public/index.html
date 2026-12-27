@@ -25,6 +25,15 @@
       </div>
       <div class="hero-art" aria-hidden="true"><div class="sun"></div><div class="bag">✳</div><span class="art-note">Cerca tuyo.<br>Como siempre.</span></div>
     </section>
+    <section class="how-to-buy" aria-labelledby="how-to-buy-title">
+      <div class="how-to-buy-heading"><span class="eyebrow">COMPRAR ES MUY FÁCIL</span><h2 id="how-to-buy-title">¿Cómo hago mi pedido?</h2></div>
+      <ol>
+        <li><span>1</span><div><strong>Elegí lo que querés comprar.</strong></div></li>
+        <li><span>2</span><div><strong>Confirmá tu pedido.</strong></div></li>
+        <li><span>3</span><div><strong>Se abrirá WhatsApp</strong> con el total y el alias para pagar.</div></li>
+        <li><span>4</span><div><strong>Hacé la transferencia</strong> y mandanos una foto del comprobante por ese mismo chat.</div></li>
+      </ol>
+    </section>
     <section class="catalog" id="catalogo">
       <div class="section-heading"><div><span class="eyebrow">ALMACÉN LA FAMILIA</span><h2>Nuestros productos</h2></div><label class="search"><span>⌕</span><input id="search" type="search" placeholder="Buscar productos…" aria-label="Buscar productos"></label></div>
       <div id="categories" class="categories" aria-label="Categorías"></div>
@@ -45,8 +54,7 @@
       <div class="dialog-head"><div><span class="eyebrow">UN ÚLTIMO PASO</span><h2>Coordinemos tu pedido</h2></div><button type="button" class="close" id="close-checkout" aria-label="Cerrar">×</button></div>
       <label>Tu nombre<input name="customerName" autocomplete="name" required maxlength="80" placeholder="¿Cómo te llamás?"></label>
       <label>¿Cuándo pasás a retirar?<select name="pickupSlot" id="pickup-slot" required><option value="">Elegí un horario disponible</option></select></label>
-      <div class="transfer-box"><span class="eyebrow">DATOS PARA TRANSFERIR</span><p id="alias">El alias de pago se informará al habilitar la tienda.</p><small class="transfer-owner">Titular: Carlos Ezequiel Serrano</small><button type="button" class="copy-alias-button" id="copy-alias" disabled><span aria-hidden="true">▢</span> TOCÁ ACÁ PARA COPIAR EL ALIAS</button><p class="transfer-reminder">Después, enviá el comprobante por WhatsApp.</p></div>
-      <p class="fine-print">Al confirmar, se guardará tu pedido y se abrirá WhatsApp. Enviá el mensaje y adjuntá el comprobante en ese mismo chat. El comercio verificará la acreditación.</p>
+      <p class="fine-print">Al confirmar, se guardará tu pedido y vas a ver cuánto transferir y el alias para pagar.</p>
       <button class="primary" type="submit">CONFIRMAR COMPRA POR WHATSAPP</button>
       <p id="checkout-error" class="error" role="alert"></p>
     </form>
@@ -54,9 +62,18 @@
 
   <dialog id="order-share-dialog">
     <div class="dialog-head"><div><span class="eyebrow">PEDIDO REGISTRADO</span><h2 id="order-number-preview">Tu pedido</h2></div><button type="button" class="close" id="close-order-share" aria-label="Cerrar">×</button></div>
-    <p class="share-intro">Tu pedido ya está registrado. Abrí WhatsApp y enviá el mensaje. Después, mandá el comprobante de pago por este mismo chat.</p>
-    <button class="primary" type="button" id="send-order-whatsapp">ENVIAR PEDIDO POR WHATSAPP</button>
-    <p id="share-help" class="fine-print" role="status">Se abrirá WhatsApp con los datos de tu pedido.</p>
+    <p class="share-intro">¡Tu pedido ya está registrado! Ahora hacé la transferencia para completar la compra.</p>
+    <section class="payment-confirmation" aria-label="Datos para pagar">
+      <span class="eyebrow">TOTAL A PAGAR</span>
+      <strong class="payment-total" id="share-total">$0</strong>
+      <span class="payment-alias-label">ALIAS PARA TRANSFERIR</span>
+      <strong class="payment-alias" id="share-alias">Cargando alias…</strong>
+      <button type="button" class="copy-alias-button" id="copy-alias"><span aria-hidden="true">▢</span> TOCÁ ACÁ PARA COPIAR EL ALIAS</button>
+      <p class="payment-instructions">Copiá el alias, abrí Mercado Pago o la app de tu banco y transferí el total que aparece arriba.</p>
+    </section>
+    <p class="payment-reminder">📲 <strong>RECORDÁ:</strong> después de transferir, enviá una foto del comprobante por WhatsApp.</p>
+    <button class="primary" type="button" id="send-order-whatsapp">ABRIR WHATSAPP Y ENVIAR PEDIDO</button>
+    <p id="share-help" class="fine-print" role="status">En WhatsApp, enviá el mensaje y adjuntá la foto del comprobante en ese mismo chat.</p>
   </dialog>
   <script src="/app.js" defer></script>
 </body>
