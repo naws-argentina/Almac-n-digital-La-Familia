@@ -108,3 +108,23 @@ footer{padding:18px}
 .product-qty button:disabled{opacity:.35;cursor:not-allowed}
 .product-qty strong{min-width:16px;text-align:center;color:var(--green);font:800 15px Manrope}
 @media(max-width:560px){.product-qty{min-width:86px;height:34px;gap:3px}.product-qty button{width:28px;height:28px;flex-basis:28px}.product-qty strong{font-size:14px}}
+
+/* Dar mayor protagonismo al recordatorio de enviar el comprobante */
+.payment-reminder{
+  background:#ffedbd;
+  border:2px solid #e7bd55;
+  border-left:7px solid #d99b25;
+  border-radius:14px;
+  padding:17px 16px;
+  margin:0 0 18px;
+  color:#493514;
+  font-size:14px;
+  line-height:1.55;
+  box-shadow:0 3px 10px rgba(90,63,18,.10);
+}
+.payment-reminder strong{
+  display:inline-block;
+  color:#382609;
+  font-size:14px;
+  letter-spacing:.25px;
+}
