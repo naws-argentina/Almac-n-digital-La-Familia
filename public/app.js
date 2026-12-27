@@ -22,7 +22,8 @@ $("#send-order-whatsapp").onclick=()=>{
  const phone=String(state.store.whatsappNumber||"").replace(/\D/g,"");
  const help=$("#share-help");
  if(!/^\d{8,16}$/.test(phone)){help.textContent="El WhatsApp del comercio no está configurado correctamente.";return;}
- window.location.href="https://wa.me/"+phone+"?text="+encodeURIComponent(currentOrderShare.message);
+ const message=String(currentOrderShare.message||"").replace(/\\n/g,"\n");
+ window.location.href="https://wa.me/"+phone+"?text="+encodeURIComponent(message);
 };
 $("#checkout-form").addEventListener("submit",async e=>{
  e.preventDefault();const btn=e.submitter;btn.disabled=true;$("#checkout-error").textContent="";
