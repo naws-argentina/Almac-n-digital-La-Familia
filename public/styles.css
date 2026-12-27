@@ -101,3 +101,10 @@ footer{padding:18px}
 .payment-instructions{font-size:12px;line-height:1.5;margin:10px 0 0;color:var(--green)}
 .payment-reminder{background:#fff3d9;border-radius:12px;padding:13px;font-size:12px;line-height:1.5;color:#62491f;margin:0 0 16px}
 @media(max-width:700px){.how-to-buy{margin:14px 12px 0;padding:18px 17px}.how-to-buy ol{grid-template-columns:1fr;gap:11px}.how-to-buy-heading h2{font-size:21px}.how-to-buy li{font-size:12px}.payment-confirmation{padding:18px 14px}}
+
+/* Selector de cantidad visible en cada producto del catálogo */
+.product-qty{display:flex;align-items:center;justify-content:space-between;gap:5px;min-width:92px;height:36px;padding:3px;border-radius:99px;background:#e9eddf}
+.product-qty button{display:grid;place-items:center;width:30px;height:30px;flex:0 0 30px;border:0;border-radius:50%;background:var(--green);color:#fff;font:700 20px/1 'DM Sans';cursor:pointer}
+.product-qty button:disabled{opacity:.35;cursor:not-allowed}
+.product-qty strong{min-width:16px;text-align:center;color:var(--green);font:800 15px Manrope}
+@media(max-width:560px){.product-qty{min-width:86px;height:34px;gap:3px}.product-qty button{width:28px;height:28px;flex-basis:28px}.product-qty strong{font-size:14px}}
