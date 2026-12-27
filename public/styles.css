@@ -128,3 +128,13 @@ footer{padding:18px}
   font-size:14px;
   letter-spacing:.25px;
 }
+
+/* Inicio más compacto: instrucciones primero y catálogo visible antes */
+@media(max-width:700px){
+  .how-to-buy{margin:12px 12px 0;padding:16px 15px}
+  .how-to-buy-heading h2{font-size:20px;margin:5px 0 13px}
+  .how-to-buy ol{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 10px}
+  .how-to-buy li{gap:7px;font-size:11px;line-height:1.35}
+  .how-to-buy li>span{flex-basis:25px;height:25px;font-size:11px}
+  .catalog{padding-top:20px}
+}
