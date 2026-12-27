@@ -9,11 +9,11 @@ function drawer(open){$("#cart-drawer").classList.toggle("open",open);$("#cart-d
 document.addEventListener("click",e=>{const add=e.target.closest("[data-add]");if(add){const id=add.dataset.add,p=state.products.find(x=>x.id===id),q=state.cart.get(id)||0;if(p&&q<p.stock){state.cart.set(id,q+1);renderCart()}}const plus=e.target.closest("[data-plus]");if(plus){const id=plus.dataset.plus,p=state.products.find(x=>x.id===id),q=state.cart.get(id)||0;if(p&&q<p.stock){state.cart.set(id,q+1);renderCart()}}const minus=e.target.closest("[data-minus]");if(minus){const id=minus.dataset.minus,q=(state.cart.get(id)||0)-1;if(q<=0)state.cart.delete(id);else state.cart.set(id,q);renderCart()}const cat=e.target.closest("[data-category]");if(cat){state.activeCategory=cat.dataset.category;render()}});
 $("#search").addEventListener("input",render);$("#open-cart").onclick=()=>drawer(true);$("#close-cart").onclick=()=>drawer(false);$("#backdrop").onclick=()=>drawer(false);$("#checkout").onclick=()=>{drawer(false);$("#checkout-dialog").showModal()};$("#close-checkout").onclick=()=>$("#checkout-dialog").close();
 $("#copy-alias").onclick=async()=>{const button=$("#copy-alias");if(!state.store?.transferAlias)return;try{await navigator.clipboard.writeText(state.store.transferAlias);button.textContent="✓ ¡ALIAS COPIADO!";button.classList.add("copied");setTimeout(()=>{button.innerHTML='<span aria-hidden="true">▢</span> TOCÁ ACÁ PARA COPIAR EL ALIAS';button.classList.remove("copied")},2200)}catch{button.textContent="No se pudo copiar. Mantené presionado el alias.";setTimeout(()=>{button.innerHTML='<span aria-hidden="true">▢</span> TOCÁ ACÁ PARA COPIAR EL ALIAS'},2600)}};
-async function init(){try{const data=await api("/storefront");state.products=data.products||[];state.store=data.store||{};state.slots=data.pickupSlots||[];$("#alias").textContent=state.store.transferAlias||"El alias de pago se informará al habilitar la tienda.";$("#copy-alias").disabled=!state.store.transferAlias;$("#pickup-slot").innerHTML='<option value="">Elegí un horario disponible</option>'+state.slots.map(s=>'<option value="'+escapeHtml(s)+'">'+escapeHtml(s)+'</option>').join("");render()}catch(e){$("#product-grid").innerHTML='<div class="loading">No pudimos cargar el catálogo en este momento. Intentá nuevamente más tarde.</div>'}}
+async function init(){try{const data=await api("/storefront");state.products=data.products||[];state.store=data.store||{};state.slots=data.pickupSlots||[];$("#share-alias").textContent=state.store.transferAlias||"El alias todavía no está configurado.";$("#copy-alias").disabled=!state.store.transferAlias;$("#pickup-slot").innerHTML='<option value="">Elegí un horario disponible</option>'+state.slots.map(s=>'<option value="'+escapeHtml(s)+'">'+escapeHtml(s)+'</option>').join("");render()}catch(e){$("#product-grid").innerHTML='<div class="loading">No pudimos cargar el catálogo en este momento. Intentá nuevamente más tarde.</div>'}}
 
 function orderMessage(order,customerName,pickupSlot){
- const lines=order.items.map(i=>"• "+i.name+" x"+i.quantity).join("\n");
- return "¡Hola! 👋 Quiero confirmar mi pedido N.º "+order.orderNumber+".\n\n👤 Nombre: "+customerName+"\n🕒 Horario de retiro: "+pickupSlot+"\n\n🛒 Productos:\n"+lines+"\n\n💰 Total: "+money(order.total)+"\n\n📎 Les envío el comprobante de pago por acá.\n\n¡Muchas gracias!";
+ const lines=order.items.map(i=>"• "+i.name+" x"+i.quantity+" — "+money(i.unitPrice*i.quantity)).join("\\n");
+ return "¡Hola! 👋 Quiero enviar el comprobante de mi pedido N.º "+order.orderNumber+".\\n\\n👤 Nombre: "+customerName+"\\n🕒 Horario de retiro: "+pickupSlot+"\\n\\n🛒 Productos:\\n"+lines+"\\n\\n💰 TOTAL A PAGAR: "+money(order.total)+"\\n\\n📎 Adjunto el comprobante de transferencia.\\n\\n¡Muchas gracias!";
 }
 let currentOrderShare=null;
 $("#close-order-share").onclick=()=>$("#order-share-dialog").close();
@@ -33,7 +33,10 @@ $("#checkout-form").addEventListener("submit",async e=>{
   const order=await api("/orders",{method:"POST",body:JSON.stringify({customerName,pickupSlot,items})});
   currentOrderShare={order,message:orderMessage(order,customerName,pickupSlot)};
   $("#order-number-preview").textContent="Pedido N.º "+order.orderNumber;
-  $("#share-help").textContent="Se abrirá WhatsApp con tu pedido listo para enviar. Después, enviá el comprobante por este mismo chat.";
+  $("#share-total").textContent=money(order.total);
+  $("#share-alias").textContent=state.store.transferAlias||"Alias no configurado";
+  $("#copy-alias").disabled=!state.store.transferAlias;
+  $("#share-help").textContent="En WhatsApp, enviá el mensaje y adjuntá la foto del comprobante en ese mismo chat.";
   $("#checkout-dialog").close();$("#order-share-dialog").showModal();
   state.cart.clear();renderCart();
  }catch(err){$("#checkout-error").textContent=err.message}finally{btn.disabled=false}
