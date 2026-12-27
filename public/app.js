@@ -11,9 +11,9 @@ $("#search").addEventListener("input",render);$("#open-cart").onclick=()=>drawer
 $("#copy-alias").onclick=async()=>{const button=$("#copy-alias");if(!state.store?.transferAlias)return;try{await navigator.clipboard.writeText(state.store.transferAlias);button.textContent="✓ ¡ALIAS COPIADO!";button.classList.add("copied");setTimeout(()=>{button.innerHTML='<span aria-hidden="true">▢</span> TOCÁ ACÁ PARA COPIAR EL ALIAS';button.classList.remove("copied")},2200)}catch{button.textContent="No se pudo copiar. Mantené presionado el alias.";setTimeout(()=>{button.innerHTML='<span aria-hidden="true">▢</span> TOCÁ ACÁ PARA COPIAR EL ALIAS'},2600)}};
 async function init(){try{const data=await api("/storefront");state.products=data.products||[];state.store=data.store||{};state.slots=data.pickupSlots||[];$("#share-alias").textContent=state.store.transferAlias||"El alias todavía no está configurado.";$("#copy-alias").disabled=!state.store.transferAlias;$("#pickup-slot").innerHTML='<option value="">Elegí un horario disponible</option>'+state.slots.map(s=>'<option value="'+escapeHtml(s)+'">'+escapeHtml(s)+'</option>').join("");render()}catch(e){$("#product-grid").innerHTML='<div class="loading">No pudimos cargar el catálogo en este momento. Intentá nuevamente más tarde.</div>'}}
 
-function orderMessage(order,customerName,pickupSlot){
+function orderMessage(order,customerName,pickupSlot,transferAlias){
  const lines=order.items.map(i=>"• "+i.name+" x"+i.quantity+" — "+money(i.unitPrice*i.quantity)).join("\\n");
- return "¡Hola! 👋 Quiero enviar el comprobante de mi pedido N.º "+order.orderNumber+".\\n\\n👤 Nombre: "+customerName+"\\n🕒 Horario de retiro: "+pickupSlot+"\\n\\n🛒 Productos:\\n"+lines+"\\n\\n💰 TOTAL A PAGAR: "+money(order.total)+"\\n\\n📎 Adjunto el comprobante de transferencia.\\n\\n¡Muchas gracias!";
+ return "¡Hola! 👋 Quiero enviar el comprobante de mi pedido N.º "+order.orderNumber+".\\n\\n👤 Nombre: "+customerName+"\\n🕒 Horario de retiro: "+pickupSlot+"\\n\\n🛒 Productos:\\n"+lines+"\\n\\n💰 TOTAL A PAGAR: "+money(order.total)+"\\n\\n💳 ALIAS PARA TRANSFERIR: "+transferAlias+"\\n\\n📎 Adjunto el comprobante de transferencia.\\n\\n¡Muchas gracias!";
 }
 let currentOrderShare=null;
 $("#close-order-share").onclick=()=>$("#order-share-dialog").close();
@@ -31,7 +31,7 @@ $("#checkout-form").addEventListener("submit",async e=>{
   const f=new FormData(e.currentTarget),customerName=String(f.get("customerName")||""),pickupSlot=String(f.get("pickupSlot")||"");
   const items=[...state.cart].map(([productId,quantity])=>({productId,quantity}));
   const order=await api("/orders",{method:"POST",body:JSON.stringify({customerName,pickupSlot,items})});
-  currentOrderShare={order,message:orderMessage(order,customerName,pickupSlot)};
+  currentOrderShare={order,message:orderMessage(order,customerName,pickupSlot,state.store.transferAlias||'Alias no configurado')};
   $("#order-number-preview").textContent="Pedido N.º "+order.orderNumber;
   $("#share-total").textContent=money(order.total);
   $("#share-alias").textContent=state.store.transferAlias||"Alias no configurado";
