@@ -12,8 +12,8 @@ $("#copy-alias").onclick=async()=>{const button=$("#copy-alias");if(!state.store
 async function init(){try{const data=await api("/storefront");state.products=data.products||[];state.store=data.store||{};state.slots=data.pickupSlots||[];$("#share-alias").textContent=state.store.transferAlias||"El alias todavía no está configurado.";$("#copy-alias").disabled=!state.store.transferAlias;$("#pickup-slot").innerHTML='<option value="">Elegí un horario disponible</option>'+state.slots.map(s=>'<option value="'+escapeHtml(s)+'">'+escapeHtml(s)+'</option>').join("");render()}catch(e){$("#product-grid").innerHTML='<div class="loading">No pudimos cargar el catálogo en este momento. Intentá nuevamente más tarde.</div>'}}
 
 function orderMessage(order,customerName,pickupSlot){
- const lines=order.items.map(i=>"• "+i.name+" x"+i.quantity).join("\\n");
- return "¡Hola! 👋 Quiero confirmar mi pedido N.º "+order.orderNumber+".\\n\\n👤 Nombre: "+customerName+"\\n🕒 Horario de retiro: "+pickupSlot+"\\n\\n🛒 Productos:\\n"+lines+"\\n\\n💰 Total: "+money(order.total)+"\\n\\n📎 Les envío el comprobante de pago por acá.\\n\\n¡Muchas gracias!";
+ const lines=order.items.map(i=>"• "+i.name+" x"+i.quantity).join("\n");
+ return "¡Hola! 👋 Quiero confirmar mi pedido N.º "+order.orderNumber+".\n\n👤 Nombre: "+customerName+"\n🕒 Horario de retiro: "+pickupSlot+"\n\n🛒 Productos:\n"+lines+"\n\n💰 Total: "+money(order.total)+"\n\n📎 Les envío el comprobante de pago por acá.\n\n¡Muchas gracias!";
 }
 let currentOrderShare=null;
 $("#close-order-share").onclick=()=>$("#order-share-dialog").close();
