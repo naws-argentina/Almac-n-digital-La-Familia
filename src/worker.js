@@ -10,11 +10,11 @@ const now=()=>new Date().toISOString();
 const int=(v,min=0,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(Number(v))&&Number(v)>=min&&Number(v)<=max;
 const RESERVATION_TTL_MS=2*60*60*1000;
 async function releaseExpiredOrders(env){
- const cutoff=new Date(Date.now()-RESERVATION_TTL_MS).toISOString();
- const expired=await env.DB.prepare("SELECT id FROM orders WHERE status='awaiting_receipt' AND COALESCE(reservation_expires_at,created_at)<=?").bind(new Date().toISOString()).all();
+ const currentTime=new Date().toISOString();
+ const expired=await env.DB.prepare("SELECT id FROM orders WHERE status='awaiting_receipt' AND reservation_expires_at IS NOT NULL AND reservation_expires_at<=?").bind(currentTime).all();
  for(const order of expired.results||[]){
   const items=await env.DB.prepare("SELECT product_id AS productId,quantity FROM order_items WHERE order_id=?").bind(order.id).all();
-  const statements=[env.DB.prepare("UPDATE orders SET status='expiring' WHERE id=? AND status='awaiting_receipt' AND COALESCE(reservation_expires_at,created_at)<=?").bind(order.id,new Date().toISOString())];
+  const statements=[env.DB.prepare("UPDATE orders SET status='expiring' WHERE id=? AND status='awaiting_receipt' AND reservation_expires_at<=?").bind(order.id,new Date().toISOString())];
   for(const item of items.results||[]) statements.push(env.DB.prepare("UPDATE products SET reserved_stock=MAX(0,reserved_stock-?) WHERE id=? AND EXISTS(SELECT 1 FROM orders WHERE id=? AND status='expiring')").bind(item.quantity,item.productId,order.id));
   statements.push(env.DB.prepare("UPDATE orders SET status='cancelled' WHERE id=? AND status='expiring'").bind(order.id));
   await env.DB.batch(statements);
