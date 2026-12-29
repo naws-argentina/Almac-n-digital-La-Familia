@@ -8,7 +8,7 @@ const adminCookie=(value,maxAge)=>"lf_admin="+encodeURIComponent(value)+"; Path=
 const fail=(message,status=400)=>json({error:message},status);
 const now=()=>new Date().toISOString();
 const int=(v,min=0,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(Number(v))&&Number(v)>=min&&Number(v)<=max;
-function validBarcode(code){if(!/^(?:\\d{8}|\\d{12,14})$/.test(code))return false;const body=code.slice(0,-1),expected=Number(code.at(-1));let sum=0,weight=3;for(let i=body.length-1;i>=0;i--){sum+=Number(body[i])*weight;weight=weight===3?1:3}return (10-sum%10)===expected;}
+function validBarcode(code){if(!/^(?:\d{8}|\d{12,14})$/.test(code))return false;const body=code.slice(0,-1),expected=Number(code.at(-1));let sum=0,weight=3;for(let i=body.length-1;i>=0;i--){sum+=Number(body[i])*weight;weight=weight===3?1:3}return (10-sum%10)===expected;}
 const RESERVATION_TTL_MS=2*60*60*1000;
 async function releaseExpiredOrders(env){
  const currentTime=new Date().toISOString();
