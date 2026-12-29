@@ -20,3 +20,6 @@
 .inventory-history h3{font-size:19px}
 .movement-row{align-items:flex-start}
 @media(max-width:700px){.inventory-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.inventory-summary article{padding:12px}.inventory-summary article strong{font-size:22px}.inventory-tools{grid-template-columns:1fr}.inventory-history .section-title{align-items:flex-start;flex-direction:column}.inventory-history .section-title button{width:100%}}
+
+#product-search,#order-search{display:block;width:100%;max-width:520px;margin:0 0 14px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:#fff;font:inherit;color:#1d2b22}
+.row[hidden]{display:none!important}
