@@ -58,9 +58,39 @@ function playNewOrderAlert(){
  try{
   const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return;
   audioContext=audioContext||new Ctx();
-  if(audioContext.state==='suspended')audioContext.resume();
-  const now=audioContext.currentTime;
-  [880,1175].forEach((frequency,index)=>{const osc=audioContext.createOscillator(),gain=audioContext.createGain();osc.type='sine';osc.frequency.value=frequency;gain.gain.setValueAtTime(.0001,now+index*.16);gain.gain.exponentialRampToValueAtTime(.22,now+index*.16+.025);gain.gain.exponentialRampToValueAtTime(.0001,now+index*.16+.14);osc.connect(gain);gain.connect(audioContext.destination);osc.start(now+index*.16);osc.stop(now+index*.16+.15)});
+  const schedule=()=>{
+   const now=audioContext.currentTime;
+   // Alerta brillante y potente: dos repeticiones de una secuencia ascendente.
+   const notes=[1046.5,1318.5,1568,1318.5,1568,1760,1568];
+   notes.forEach((frequency,index)=>{
+    const start=now+index*.17;
+    [[ 'triangle',.34 ],[ 'sine',.22 ]].forEach(([type,volume])=>{
+     const osc=audioContext.createOscillator(),gain=audioContext.createGain();
+     osc.type=type;osc.frequency.setValueAtTime(frequency,start);
+     gain.gain.setValueAtTime(.0001,start);
+     gain.gain.exponentialRampToValueAtTime(volume,start+.018);
+     gain.gain.setValueAtTime(volume,start+.105);
+     gain.gain.exponentialRampToValueAtTime(.0001,start+.155);
+     osc.connect(gain);gain.connect(audioContext.destination);
+     osc.start(start);osc.stop(start+.16);
+    });
+   });
+   const second=now+1.38;
+   notes.forEach((frequency,index)=>{
+    const start=second+index*.17;
+    [[ 'triangle',.34 ],[ 'sine',.22 ]].forEach(([type,volume])=>{
+     const osc=audioContext.createOscillator(),gain=audioContext.createGain();
+     osc.type=type;osc.frequency.setValueAtTime(frequency,start);
+     gain.gain.setValueAtTime(.0001,start);
+     gain.gain.exponentialRampToValueAtTime(volume,start+.018);
+     gain.gain.setValueAtTime(volume,start+.105);
+     gain.gain.exponentialRampToValueAtTime(.0001,start+.155);
+     osc.connect(gain);gain.connect(audioContext.destination);
+     osc.start(start);osc.stop(start+.16);
+    });
+   });
+  };
+  if(audioContext.state==='suspended')audioContext.resume().then(schedule);else schedule();
  }catch(e){console.warn('No se pudo reproducir el aviso sonoro',e)}
 }
 async function pollNewOrders(){
