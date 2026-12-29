@@ -23,3 +23,5 @@
 
 #product-search,#order-search{display:block;width:100%;max-width:520px;margin:0 0 14px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:#fff;font:inherit;color:#1d2b22}
 .row[hidden]{display:none!important}
+
+#barcode-reader{width:100%;max-width:560px;margin:16px auto;background:#101810;border-radius:16px;overflow:hidden;min-height:30px}#barcode-reader video{object-fit:cover}.scanner-controls{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}#scanner-cart-wrap{margin-top:22px;padding:18px;background:#eef1e7;border-radius:15px}#scanner-cart-wrap h3{margin-bottom:12px}#scanner-total{font-weight:800;color:var(--g);font-size:18px}
