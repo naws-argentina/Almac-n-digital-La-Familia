@@ -55,43 +55,11 @@ async function compressExistingImage(src){
 };$('#remove-product-image').onclick=()=>{$('#product-form').elements.imageUrl.value='';$('#product-image-file').value='';showImagePreview('')};$('#product-form').onsubmit=async e=>{e.preventDefault();const f=e.currentTarget,save=f.querySelector('button[type=submit],button:not([type])');if(save)save.disabled=true;const d=Object.fromEntries(new FormData(f));d.active=f.elements.active.checked;for(const k of ['price','stock','lowStockThreshold'])d[k]=Number(d[k]);d.barcode=String(d.barcode||'').trim();try{if(d.imageUrl?.startsWith('data:image/')&&(!d.imageUrl.startsWith('data:image/webp;')||d.imageUrl.length>140000)){d.imageUrl=await compressExistingImage(d.imageUrl);f.elements.imageUrl.value=d.imageUrl;showImagePreview(d.imageUrl)}await api('/products',{method:'POST',body:JSON.stringify(d)});$('#product-dialog').close();await loadProducts()}catch(x){$('#product-error').textContent=x.message}finally{if(save)save.disabled=false}};$('#stock-form').elements.type.onchange=()=>{$('#stock-quantity-label').firstChild.textContent=$('#stock-form').elements.type.value==='adjust'?'Stock físico contado':'Cantidad'};$('#stock-form').onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.currentTarget));d.quantity=Number(d.quantity);try{await api('/stock',{method:'POST',body:JSON.stringify(d)});$('#stock-dialog').close();await loadInventory()}catch(x){$('#stock-error').textContent=x.message}};let allOrders=[],activeOrderFilter='pending',ordersOffset=0,ordersHasMore=false,ordersLoading=false;function orderGroup(status){if(status==='awaiting_receipt')return'pending';if(status==='paid'||status==='ready')return'preparing';if(status==='delivered')return'delivered';if(status==='cancelled')return'cancelled';return'other'}function renderOrders(){const counts={pending:0,preparing:0,delivered:0,cancelled:0};allOrders.forEach(o=>{const group=orderGroup(o.status);if(counts[group]!==undefined)counts[group]++});Object.entries(counts).forEach(([key,value])=>{const el=document.querySelector('[data-order-count="'+key+'"]');if(el)el.textContent=value});document.querySelectorAll('[data-order-filter]').forEach(b=>b.classList.toggle('active',b.dataset.orderFilter===activeOrderFilter));const term=($('#order-search')?.value||'').trim().toLocaleLowerCase('es');const visible=allOrders.filter(o=>orderGroup(o.status)===activeOrderFilter&&(!term||[o.orderNumber,o.customerName,o.pickupSlot,...o.items.map(i=>i.productName)].join(' ').toLocaleLowerCase('es').includes(term)));$('#order-list').innerHTML=visible.map(o=>{const actions=o.status==='awaiting_receipt'?'<button data-status="'+o.id+'" data-next="paid">Pago verificado</button><button class="secondary" data-status="'+o.id+'" data-next="cancelled">Cancelar</button>':o.status==='paid'?'<button data-status="'+o.id+'" data-next="ready">Listo para retirar</button>':o.status==='ready'?'<button data-status="'+o.id+'" data-next="delivered">Entregado</button>':'';return '<article class="row"><div><strong>'+esc(o.orderNumber)+' · '+esc(o.customerName)+'</strong><small>Retiro: '+esc(o.pickupSlot)+' · '+money(o.total)+'</small><span class="status">'+esc(o.status)+'</span><small>'+o.items.map(i=>esc(i.productName)+' × '+i.quantity).join(' · ')+'</small></div><div class="row-actions">'+actions+'</div></article>'}).join('')||'<p class="empty">'+({pending:'No hay pedidos pendientes de pago.',preparing:'No hay pedidos pagados o en preparación.',delivered:'Todavía no hay pedidos entregados.',cancelled:'No hay pedidos cancelados.'}[activeOrderFilter])+'</p>'}async function loadOrders(reset=true){if(ordersLoading)return;ordersLoading=true;try{if(reset){ordersOffset=0;allOrders=[]}const d=await api('/orders?limit=50&offset='+ordersOffset);allOrders=reset?d.orders:[...allOrders,...d.orders];ordersOffset+=d.orders.length;ordersHasMore=!!d.hasMore;$('#load-more-orders').hidden=!ordersHasMore;renderOrders()}catch(e){$('#order-list').textContent=e.message}finally{ordersLoading=false}}document.querySelectorAll('[data-order-filter]').forEach(b=>b.onclick=()=>{activeOrderFilter=b.dataset.orderFilter;renderOrders()});$('#order-search').oninput=renderOrders;$('#order-list').onclick=async e=>{const b=e.target.closest('[data-status]');if(!b)return;if(b.dataset.next==='paid'&&!confirm('¿Verificaste que el dinero esté acreditado en la cuenta?'))return;b.disabled=true;try{await api('/orders/'+b.dataset.status,{method:'PATCH',body:JSON.stringify({status:b.dataset.next})});await loadOrders()}catch(x){b.disabled=false;alert(x.message)}};$('#load-more-orders').onclick=()=>loadOrders(false);$('#refresh-orders').onclick=loadOrders;
 let orderAlertEnabled=false,knownOrderIds=new Set(),orderPollingStarted=false,orderBaselineReady=false,audioContext=null;
 function playNewOrderAlert(){
- try{
-  const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return;
-  audioContext=audioContext||new Ctx();
-  const schedule=()=>{
-   const now=audioContext.currentTime;
-   // Alerta brillante y potente: dos repeticiones de una secuencia ascendente.
-   const notes=[1046.5,1318.5,1568,1318.5,1568,1760,1568];
-   notes.forEach((frequency,index)=>{
-    const start=now+index*.17;
-    [[ 'triangle',.34 ],[ 'sine',.22 ]].forEach(([type,volume])=>{
-     const osc=audioContext.createOscillator(),gain=audioContext.createGain();
-     osc.type=type;osc.frequency.setValueAtTime(frequency,start);
-     gain.gain.setValueAtTime(.0001,start);
-     gain.gain.exponentialRampToValueAtTime(volume,start+.018);
-     gain.gain.setValueAtTime(volume,start+.105);
-     gain.gain.exponentialRampToValueAtTime(.0001,start+.155);
-     osc.connect(gain);gain.connect(audioContext.destination);
-     osc.start(start);osc.stop(start+.16);
-    });
-   });
-   const second=now+1.38;
-   notes.forEach((frequency,index)=>{
-    const start=second+index*.17;
-    [[ 'triangle',.34 ],[ 'sine',.22 ]].forEach(([type,volume])=>{
-     const osc=audioContext.createOscillator(),gain=audioContext.createGain();
-     osc.type=type;osc.frequency.setValueAtTime(frequency,start);
-     gain.gain.setValueAtTime(.0001,start);
-     gain.gain.exponentialRampToValueAtTime(volume,start+.018);
-     gain.gain.setValueAtTime(volume,start+.105);
-     gain.gain.exponentialRampToValueAtTime(.0001,start+.155);
-     osc.connect(gain);gain.connect(audioContext.destination);
-     osc.start(start);osc.stop(start+.16);
-    });
-   });
-  };
-  if(audioContext.state==='suspended')audioContext.resume().then(schedule);else schedule();
- }catch(e){console.warn('No se pudo reproducir el aviso sonoro',e)}
+ const audio=new Audio('/aurora-louder.mp3');
+ audio.preload='auto';
+ audio.volume=1;
+ audio.currentTime=0;
+ audio.play().catch(e=>console.warn('No se pudo reproducir el aviso sonoro',e));
 }
 async function pollNewOrders(){
  try{
