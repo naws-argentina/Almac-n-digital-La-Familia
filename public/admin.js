@@ -63,11 +63,11 @@ function playNewOrderAlert(){
   const play=()=>{
    const now=ctx.currentTime;
    // Campanita cálida de tres notas: aviso amable, claro y reconocible.
-   [[523.25,0],[659.25,.18],[783.99,.38],[659.25,.72]].forEach(([frequency,delay])=>{
+   [[587.33,0],[739.99,.16],[880, .34],[1174.66,.55],[880,.86]].forEach(([frequency,delay])=>{
     const osc=ctx.createOscillator(),gain=ctx.createGain();
-    osc.type='sine';osc.frequency.setValueAtTime(frequency,now+delay);
+    osc.type='triangle';osc.frequency.setValueAtTime(frequency,now+delay);
     gain.gain.setValueAtTime(0,now+delay);
-    gain.gain.linearRampToValueAtTime(.68,now+delay+.025);
+    gain.gain.linearRampToValueAtTime(.78,now+delay+.025);
     gain.gain.exponentialRampToValueAtTime(.001,now+delay+.62);
     osc.connect(gain);gain.connect(ctx.destination);
     osc.start(now+delay);osc.stop(now+delay+.65);
