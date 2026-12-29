@@ -67,7 +67,7 @@ function playNewOrderAlert(){
     const osc=ctx.createOscillator(),gain=ctx.createGain();
     osc.type='sine';osc.frequency.setValueAtTime(frequency,now+delay);
     gain.gain.setValueAtTime(0,now+delay);
-    gain.gain.linearRampToValueAtTime(.24,now+delay+.025);
+    gain.gain.linearRampToValueAtTime(.68,now+delay+.025);
     gain.gain.exponentialRampToValueAtTime(.001,now+delay+.62);
     osc.connect(gain);gain.connect(ctx.destination);
     osc.start(now+delay);osc.stop(now+delay+.65);
