@@ -138,3 +138,10 @@ footer{padding:18px}
   .how-to-buy li>span{flex-basis:25px;height:25px;font-size:11px}
   .catalog{padding-top:20px}
 }
+
+/* Categorías del catálogo: carrusel táctil y legible en móviles. */
+.categories{display:flex;flex-wrap:nowrap;gap:9px;overflow-x:auto;overflow-y:hidden;padding:2px 1px 12px;margin:0 -2px 20px;scrollbar-width:thin;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+.category{flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;min-height:42px;padding:10px 15px;font-size:12px;white-space:nowrap;scroll-snap-align:start}
+.category-icon{font-size:14px;line-height:1}
+.category:focus-visible{outline:3px solid #b9d979;outline-offset:2px}
+@media(min-width:900px){.categories{flex-wrap:wrap;overflow:visible}}
